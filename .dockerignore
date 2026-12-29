@@ -1,0 +1,14 @@
+**
+!pubspec.yaml
+!pubspec.lock
+!lib/
+!lib/**
+!android/
+!android/**
+android/.gradle
+android/.kotlin
+android/**/build
+android/local.properties
+android/key.properties
+android/**/*.keystore
+android/**/*.jks

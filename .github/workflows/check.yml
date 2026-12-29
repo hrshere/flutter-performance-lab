@@ -1,0 +1,35 @@
+name: Check Flutter lab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: ghcr.io/cirruslabs/flutter:3.32.8@sha256:1a9c4cebfa976b4dc4c6557727ad3083ba0fde0d3d24a969fb77ac60d30c69ac
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: flutter --version
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+
+  profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build both Android profile targets
+        run: docker build --platform linux/amd64 --output type=local,dest=build/profiles .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-profiles
+          path: build/profiles/*.apk
+          if-no-files-found: error
+          retention-days: 7
