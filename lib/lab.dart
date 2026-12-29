@@ -126,24 +126,26 @@ class _TrailsState extends State<_Trails> {
     );
   }
 
-  Widget _layout(Widget header) {
-    final scaler = MediaQuery.textScalerOf(context);
-    // Allow each two-word label to wrap on narrow screens with large text.
-    final available = MediaQuery.sizeOf(context).width - 40;
-    double height(double size) {
-      final scaled = scaler.scale(size);
-      return scaled * 1.6 * (available < scaled * 9 ? 2 : 1);
-    }
+  Widget _layout(Widget header) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaler = MediaQuery.textScalerOf(context);
+      // Allow each two-word label to wrap on narrow screens with large text.
+      final available = constraints.maxWidth - 40;
+      double height(double size) {
+        final scaled = scaler.scale(size);
+        return scaled * 1.6 * (available < scaled * 9 ? 2 : 1);
+      }
 
-    final extent = 24 + height(18) + height(14);
-    final feed = widget.stage == Stage.baseline ? eagerFeed : lazyFeed;
-    return Column(
-      children: [
-        header,
-        Expanded(child: feed(_controller, extent, _row)),
-      ],
-    );
-  }
+      final extent = 24 + height(18) + height(14);
+      final feed = widget.stage == Stage.baseline ? eagerFeed : lazyFeed;
+      return Column(
+        children: [
+          header,
+          Expanded(child: feed(_controller, extent, _row)),
+        ],
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
